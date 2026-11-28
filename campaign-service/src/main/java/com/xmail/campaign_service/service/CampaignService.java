@@ -14,10 +14,10 @@ public class CampaignService {
     CampaignRepository campaignRepository;
 
 
-    public CampaignResponseDto createCampaign(CampaignRequest campaignRequest){
+    public String createCampaign(CampaignRequest campaignRequest){
 
 
-
+return "helloWord";
     }
 
 

@@ -1,8 +1,6 @@
 package com.xmail.campaign_service.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
 
@@ -18,8 +16,10 @@ public record CampaignRequest(
         String description,
 
         @NotNull
+        @FutureOrPresent
         LocalDate startDate,
 
+        @Future
         @NotNull
         LocalDate endDate
 ) {
