@@ -1,5 +1,4 @@
 ALTER TABLE advertising_typology
-    ADD COLUMN active BOOLEAN DEFAULT TRUE NOT NULL,
 ADD COLUMN  last_insert TIMESTAMP,
 ADD COLUMN  last_update TIMESTAMP;
 

@@ -20,6 +20,7 @@ CREATE TABLE advertising_campaign (
     advertising_campaign_desc TEXT,
     advertising_campaign_start DATE,
     advertising_campaign_end DATE,
+    advertising_campaign_active BOOLEAN DEFAULT true,
 
     CONSTRAINT fk_advertising_typology
     FOREIGN KEY (advertising_campaign_type)

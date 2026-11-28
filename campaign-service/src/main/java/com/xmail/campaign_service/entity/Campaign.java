@@ -1,10 +1,7 @@
-package com.xmail.campaign_service.model;
+package com.xmail.campaign_service.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.springframework.objenesis.instantiator.annotations.Typology;
 
 import java.time.LocalDate;
@@ -15,6 +12,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
+@Builder
 @Table(name = "advertising_campaign")
 public class Campaign {
 
@@ -42,5 +40,7 @@ public class Campaign {
     @Column(name = "advertising_campaign_end")
     private LocalDate endDate;
 
+    @Column(name = "advertising_campaign_active")
+    private boolean active;
 
 }

@@ -1,4 +1,4 @@
-package com.xmail.campaign_service.model;
+package com.xmail.campaign_service.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
