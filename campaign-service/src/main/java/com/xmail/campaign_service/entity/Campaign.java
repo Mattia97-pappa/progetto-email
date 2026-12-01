@@ -26,7 +26,7 @@ public class Campaign {
 
     @ManyToOne
     @JoinColumn(name = "advertising_campaign_type")
-    private Typology typology;
+    private AdvertisingTypology typology;
 
     @Column(name = "advertising_campaign_name", length = 150)
     private String name;
