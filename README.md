@@ -14,7 +14,7 @@ Microservice platform for segmented email marketing campaigns, built with Spring
 - **Versioned schema**: every database change is a Flyway migration, applied by the services at startup.
 - **Internal ID, public UUID**: integer primary keys stay in the database; APIs expose only UUIDs.
 - **Idempotent creation**: `POST /campaign/create` requires an `Idempotency-Key` header. Redis (`SET NX` + TTL) makes retries return the original response instead of creating duplicates.
-  **Consistent errors**: every error response has the same JSON format (status, title, detail), based on the standard `ProblemDetail` format.
+- **Consistent errors**: every error response has the same JSON format (status, title, detail), based on the standard `ProblemDetail` format.
 - **Real infrastructure in integration tests**: PostgreSQL and Redis run in Testcontainers; unit tests use Mockito.
 
 ## Requirements
