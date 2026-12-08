@@ -1,43 +1,38 @@
-# progetto-email
-
-A Spring Boot 4 project built as a Maven multi-module monorepo.
+Microservice platform for segmented email marketing campaigns, built with Spring Boot 4 as a Maven multi-module monorepo. *Work in progress.*
 
 ## Modules
 
-| Module | Type | What it does |
+| Module | Type | Purpose |
 |---|---|---|
-| `xmail-migrations` | library | Flyway SQL migrations for the PostgreSQL database |
+| `xmail-migrations` | library | Flyway migrations for PostgreSQL, shared by all services |
 | `xmail-model` | library | Shared model classes |
-| `customer-service` | service | Customer service (work in progress) |
-
-Libraries are not started on their own: services import them as dependencies.
-When `customer-service` starts, Flyway applies the migrations from `xmail-migrations`.
+| `customer-service` | service | Customers: lookup by UUID, filtered search (JPA + MyBatis) |
+| `campaign-service` | service | Marketing campaigns: creation with validation and idempotency |
 
 ## Key decisions
 
-- **Versioned database schema**: every change is a Flyway migration. Applied migrations are never edited.
-- **Real database in tests**: tests use Testcontainers with PostgreSQL, not mocks or H2.
-- **Safe schema changes**: new required columns are added in two steps (add and fill, then make them required), so old and new code can run together during a release.
-- **Internal ID + public UUID**: an integer primary key inside the database, a UUID for the outside world.
+- **Versioned schema**: every database change is a Flyway migration, applied by the services at startup.
+- **Internal ID, public UUID**: integer primary keys stay in the database; APIs expose only UUIDs.
+- **Idempotent creation**: `POST /campaign/create` requires an `Idempotency-Key` header. Redis (`SET NX` + TTL) makes retries return the original response instead of creating duplicates.
+- **Consistent errors**: all errors are returned as RFC 9457 `ProblemDetail`.
+- **Real infrastructure in integration tests**: PostgreSQL and Redis run in Testcontainers; unit tests use Mockito.
+
+## Requirements
+
+Java 17, Docker running.
 
 ## Build and test
 
-Requirements: Java 17, Docker running.
-
 ```bash
 ./mvnw clean verify
-```
 
-## Run
+Run
 
-```bash
 ./mvnw clean install -DskipTests
-./mvnw -pl customer-service spring-boot:run
-```
+./mvnw -pl campaign-service spring-boot:run
 
-Spring Boot starts PostgreSQL with Docker Compose (`customer-service/compose.yaml`).
+PostgreSQL and Redis start automatically through Docker Compose (compose.yaml in the root).
 
-## CI
+CI
 
-Every push and pull request runs build, tests and a SonarCloud analysis with GitHub Actions.
-`main` is protected: changes arrive only through pull requests with a passing build.
+GitHub Actions runs build, tests, JaCoCo coverage and SonarQube Cloud analysis on every push and pull request. main accepts changes only through pull requests with a passing build.
