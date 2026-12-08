@@ -3,9 +3,10 @@ package com.xmail.campaign_service.dto;
 import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 public record CampaignRequest(
-        @NotBlank(message = "typology is mandatory")
+
         String typologyName,
 
         @NotBlank(message = "title is mandatory")
@@ -22,6 +23,4 @@ public record CampaignRequest(
         @Future
         @NotNull
         LocalDate endDate
-) {
-
-}
+){}
