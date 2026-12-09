@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/campaign")
 public class CampaignController {
@@ -25,6 +27,12 @@ public class CampaignController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(campaignService.createCampaign(campaignRequest, idempotencyKey));
 
+    }
+
+    @PostMapping("/{campaignUuid}/send")
+    public ResponseEntity<Void> sendCampaign(@PathVariable UUID campaignUuid) {
+        campaignService.sendCampaign(campaignUuid);
+        return ResponseEntity.accepted().build();
     }
 
 }

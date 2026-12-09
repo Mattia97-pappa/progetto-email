@@ -5,6 +5,7 @@ import lombok.*;
 import org.springframework.objenesis.instantiator.annotations.Typology;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Getter
@@ -42,5 +43,14 @@ public class Campaign {
 
     @Column(name = "advertising_campaign_active")
     private boolean active;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "advertising_campaign_status", nullable = false)
+    private CampaignStateEnum campaignStateEnum;
+
+
+    @Column(name = "advertising_campaign_sent_at")
+    private LocalDateTime sentDate;
+
 
 }

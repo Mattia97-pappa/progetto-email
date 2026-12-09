@@ -1,41 +1,60 @@
-Microservice platform for segmented email marketing campaigns, built with Spring Boot 4 as a Maven multi-module monorepo. *Work in progress.*
+# Xmail
 
-## Modules
+Xmail sends email marketing campaigns to customers.
+It is built with Spring Boot 4 and split into small services. *Work in progress.*
 
-| Module | Type | Purpose |
-|---|---|---|
-| `xmail-migrations` | library | Flyway migrations for PostgreSQL, shared by all services |
-| `xmail-model` | library | Shared model classes |
-| `customer-service` | service | Customers: lookup by UUID, filtered search (JPA + MyBatis) |
-| `campaign-service` | service | Marketing campaigns: creation with validation and idempotency |
+## How it works
 
-## Key decisions
+1. You create a campaign.
+2. You ask to send it.
+3. Xmail gets the list of customers.
+4. Xmail puts one message per customer in a queue (Kafka).
+5. Another service reads the queue and sends the emails.
 
-- **Versioned schema**: every database change is a Flyway migration, applied by the services at startup.
-- **Internal ID, public UUID**: integer primary keys stay in the database; APIs expose only UUIDs.
-- **Idempotent creation**: `POST /campaign/create` requires an `Idempotency-Key` header. Redis (`SET NX` + TTL) makes retries return the original response instead of creating duplicates.
-- **Consistent errors**: every error response has the same JSON format (status, title, detail), based on the standard `ProblemDetail` format.
-- **Real infrastructure in integration tests**: PostgreSQL and Redis run in Testcontainers; unit tests use Mockito.
+If the email service is off, no email is lost: the messages wait in the queue.
 
-## Requirements
+## Services
 
-Java 17, Docker running.
+| Name | What it does |
+|---|---|
+| `customer-service` | Stores the customers |
+| `campaign-service` | Creates and sends the campaigns |
+| `email-service` | Sends the emails |
+| `xmail-migrations` | Creates and updates the database tables |
+| `xmail-model` | Classes shared by the services |
 
-## Build and test
+## Tools
+
+- **PostgreSQL**: the database
+- **Redis**: blocks duplicate campaigns when a request is sent twice
+- **Kafka**: the queue between the services
+- **Mailpit**: a fake email server for testing
+- **Docker Compose**: starts all of the above
+
+## Good to know
+
+- A campaign can be sent **only once**, even if you click "send" twice.
+- The API shows **UUIDs**, never the database IDs.
+- Every error has the **same JSON format**.
+- Tests use a **real database** in Docker, not a fake one.
+
+## Run it
+
+You need Java 17 and Docker.
+
+```bash
+./mvnw clean install -DskipTests
+./mvnw -pl customer-service spring-boot:run
+./mvnw -pl campaign-service spring-boot:run
+./mvnw -pl email-service spring-boot:run
+```
+
+Open http://localhost:8025 to see the emails.
+
+## Test it
 
 ```bash
 ./mvnw clean verify
 ```
 
-## Run
-
-```bash
-./mvnw clean install -DskipTests
-./mvnw -pl campaign-service spring-boot:run
-```
-
-PostgreSQL and Redis start automatically through Docker Compose (`compose.yaml` in the root).
-
-## CI
-
-GitHub Actions runs build, tests, JaCoCo coverage and SonarQube Cloud analysis on every push and pull request. `main` accepts changes only through pull requests with a passing build.
+Every push runs the tests and a code quality check on GitHub.

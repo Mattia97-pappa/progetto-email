@@ -7,6 +7,7 @@
         <result column="customer_name" property="customerName"/>
         <result column="lastname" property="customerSurname"/>
         <result column="customer_email" property="customerEmail"/>
+        <result column="customer_uuid" property="customerUuid"/>
     </resultMap>
 
     <sql id="Base_Column_List">
@@ -21,6 +22,8 @@
         SELECT
         <include refid="Base_Column_List"/>
         FROM customers c
+        WHERE c.customer_email is not null
+        AND c.customer_email != ''
     </select>
 
     <select id="getCustomerWithFIlter" resultMap="customerResultMap">
