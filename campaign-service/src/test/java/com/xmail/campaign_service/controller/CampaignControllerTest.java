@@ -58,6 +58,28 @@ public class CampaignControllerTest {
     }
 
 
+    @Test
+    void shouldReturn202WIthCampaignEmailSent() throws Exception {
+        UUID campaignUuid = UUID.randomUUID();
+
+        mockMvc.perform(post("/campaign/{campaignUuid}/send", campaignUuid))
+                .andExpect(status().isAccepted());
+
+        verify(campaignService).sendCampaign(campaignUuid);
+
+    }
+
+    @Test
+    void shouldReturn400IfIsUsingNotAnUuid() throws Exception {
+        String abc = "abc";
+
+        mockMvc.perform(post("/campaign/{campaignUuid}/send", abc))
+                .andExpect(status().isBadRequest());
+
+        verify(campaignService, never()).sendCampaign(any());
+
+    }
+
 
     @Test
     void shouldReturn201WithCampaignWhenRequestIsValid() throws Exception {
