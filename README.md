@@ -1,54 +1,60 @@
 # Xmail
 
-Microservice platform for email marketing campaigns, built with Spring Boot 4 as a Maven multi-module monorepo. *Work in progress.*
+Xmail sends email marketing campaigns to customers.
+It is built with Spring Boot 4 and split into small services. *Work in progress.*
 
 ## How it works
 
-1. `campaign-service` creates a campaign.
-2. `POST /campaign/{uuid}/send` gets the recipients from `customer-service` (REST) and publishes one event per customer to Kafka.
-3. `email-service` reads the events and sends the emails via SMTP.
+1. You create a campaign.
+2. You ask to send it.
+3. Xmail gets the list of customers.
+4. Xmail puts one message per customer in a queue (Kafka).
+5. Another service reads the queue and sends the emails.
 
-If `email-service` is down, the events wait in Kafka and are processed when it restarts.
+If the email service is off, no email is lost: the messages wait in the queue.
 
-## Modules
+## Services
 
-| Module | Type | Purpose |
-|---|---|---|
-| `xmail-migrations` | library | Flyway migrations for PostgreSQL |
-| `xmail-model` | library | Shared model classes |
-| `customer-service` | service | Customers: lookup and search (JPA + MyBatis) |
-| `campaign-service` | service | Campaigns: creation and sending |
-| `email-service` | service | Kafka consumer that sends the emails |
+| Name | What it does |
+|---|---|
+| `customer-service` | Stores the customers |
+| `campaign-service` | Creates and sends the campaigns |
+| `email-service` | Sends the emails |
+| `xmail-migrations` | Creates and updates the database tables |
+| `xmail-model` | Classes shared by the services |
 
-## Key decisions
+## Tools
 
-- **Asynchronous sending**: Kafka decouples who requests the emails from who sends them. The send endpoint answers `202 Accepted` immediately.
-- **No double sending**: a campaign moves `DRAFT → SENDING → SENT` with an atomic database update, so two parallel requests cannot both send it.
-- **Idempotent creation**: `POST /campaign/create` requires an `Idempotency-Key` header. Redis makes retries return the original response instead of creating duplicates.
-- **Versioned schema**: every database change is a new Flyway migration.
-- **Internal ID, public UUID**: integer primary keys stay in the database; APIs expose UUIDs.
-- **Consistent errors**: every error response has the same JSON format (status, title, detail), based on `ProblemDetail`.
-- **Real infrastructure in integration tests**: PostgreSQL and Redis run in Testcontainers; unit tests use Mockito.
+- **PostgreSQL**: the database
+- **Redis**: blocks duplicate campaigns when a request is sent twice
+- **Kafka**: the queue between the services
+- **Mailpit**: a fake email server for testing
+- **Docker Compose**: starts all of the above
 
-## Run
+## Good to know
 
-Requires Java 17 and Docker. PostgreSQL, Redis, Kafka and Mailpit start automatically from `compose.yaml`.
+- A campaign can be sent **only once**, even if you click "send" twice.
+- The API shows **UUIDs**, never the database IDs.
+- Every error has the **same JSON format**.
+- Tests use a **real database** in Docker, not a fake one.
+
+## Run it
+
+You need Java 17 and Docker.
 
 ```bash
 ./mvnw clean install -DskipTests
-./mvnw -pl customer-service spring-boot:run   # port 8081
-./mvnw -pl campaign-service spring-boot:run   # port 8082
+./mvnw -pl customer-service spring-boot:run
+./mvnw -pl campaign-service spring-boot:run
 ./mvnw -pl email-service spring-boot:run
 ```
 
-Sent emails are visible in Mailpit at http://localhost:8025.
+Open http://localhost:8025 to see the emails.
 
-## Build and test
+## Test it
 
 ```bash
 ./mvnw clean verify
 ```
 
-## CI
-
-GitHub Actions runs build, tests, JaCoCo coverage and SonarQube Cloud analysis on every push and pull request. `main` accepts changes only through pull requests with a passing build.
+Every push runs the tests and a code quality check on GitHub.

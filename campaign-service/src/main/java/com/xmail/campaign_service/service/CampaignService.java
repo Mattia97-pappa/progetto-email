@@ -76,7 +76,8 @@ public class CampaignService {
                     .typology(getTypologyFromRequest(campaignRequest.typologyName()))
                     .name(campaignRequest.title())
                     .description(campaignRequest.description())
-                    .startDate(campaignRequest.startDate()).endDate(campaignRequest.endDate()).active(true).build();
+                    .startDate(campaignRequest.startDate()).endDate(campaignRequest.endDate()).active(true)
+                    .campaignStateEnum(CampaignStateEnum.DRAFT).build();
 
             campaignRepository.save(campaign);
 
